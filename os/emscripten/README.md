@@ -6,7 +6,7 @@ It takes care of a few things:
 - Add LibLZMA library under contrib ports.
 
 First, build the docker image by navigating in the folder this `README.md` is in, and executing:
-```
+```bash
   docker build -t emsdk-openttd .
 ```
 
@@ -15,15 +15,39 @@ Next, navigate back to the root folder of this project.
 Now we build the host tools first:
 ```
   mkdir build-host
-  docker run -it --rm -v $(pwd):$(pwd) -u $(id -u):$(id -g) --workdir $(pwd)/build-host emsdk-openttd cmake .. -DOPTION_TOOLS_ONLY=ON
-  docker run -it --rm -v $(pwd):$(pwd) -u $(id -u):$(id -g) --workdir $(pwd)/build-host emsdk-openttd make -j$(nproc) tools
+```
+
+Linux:
+
+```bash
+  docker run -it --rm -v $(pwd):$(pwd) -u $(id -u):$(id -g) -w $(pwd)/build-host emsdk-openttd cmake .. -DOPTION_TOOLS_ONLY=ON
+  docker run -it --rm -v $(pwd):$(pwd) -u $(id -u):$(id -g) -w $(pwd)/build-host emsdk-openttd make -j$(nproc) tools
+```
+
+Windows:
+
+```powershell
+  docker run -it --rm -v "${PWD}:/project" -w "/project/build-host" emsdk-openttd cmake .. -DOPTION_TOOLS_ONLY=ON
+  docker run -it --rm -v "${PWD}:/project" -w "/project/build-host" emsdk-openttd make -j $env:NUMBER_OF_PROCESSORS tools
 ```
 
 Finally, we build the actual game:
 ```
   mkdir build
-  docker run -it --rm -v $(pwd):$(pwd) -u $(id -u):$(id -g) --workdir $(pwd)/build emsdk-openttd emcmake cmake .. -DHOST_BINARY_DIR=../build-host -DCMAKE_BUILD_TYPE=Release -DOPTION_USE_ASSERTS=OFF
-  docker run -it --rm -v $(pwd):$(pwd) -u $(id -u):$(id -g) --workdir $(pwd)/build emsdk-openttd emmake make -j$(nproc)
+```
+
+Linux:
+
+```bash
+  docker run -it --rm -v $(pwd):$(pwd) -u $(id -u):$(id -g) -w $(pwd)/build emsdk-openttd emcmake cmake .. -DHOST_BINARY_DIR=../build-host -DCMAKE_BUILD_TYPE=Release -DOPTION_USE_ASSERTS=OFF
+  docker run -it --rm -v $(pwd):$(pwd) -u $(id -u):$(id -g) -w $(pwd)/build emsdk-openttd emmake make -j$(nproc)
+```
+
+Windows:
+
+```powershell
+  docker run -it --rm -v "${PWD}:/project" -w "/project/build" emsdk-openttd emcmake cmake .. -DHOST_BINARY_DIR=../build-host -DCMAKE_BUILD_TYPE=Release -DOPTION_USE_ASSERTS=OFF
+  docker run -it --rm -v "${PWD}:/project" -w "/project/build" emsdk-openttd emmake make -j $env:NUMBER_OF_PROCESSORS
 ```
 
 In the `build` folder you will now see `openttd.html`.
